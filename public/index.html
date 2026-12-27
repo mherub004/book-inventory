@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Book Inventory</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 960px; margin: 2rem auto; padding: 0 1rem; }
+    form, .bar { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+    input, select, button { padding: .45rem .6rem; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border-bottom: 1px solid #ddd; padding: .5rem; text-align: left; }
+    .del { color: #b00020; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>Book Inventory</h1>
+
+  <form id="addForm">
+    <input name="title_en" placeholder="Title (EN)*" required />
+    <input name="title_bn" placeholder="Title (BN)" />
+    <input name="author_en" placeholder="Author (EN)*" required />
+    <input name="author_bn" placeholder="Author (BN)" />
+    <select name="read_status">
+      <option value="unread">Unread</option>
+      <option value="reading">Reading</option>
+      <option value="read">Read</option>
+    </select>
+    <label><input type="checkbox" name="owned" /> Have it</label>
+    <button type="submit">Add Book</button>
+  </form>
+
+  <div class="bar">
+    <input id="search" placeholder="Search EN/BN title or author..." style="flex:1" />
+    <button id="reload" type="button">Refresh</button>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Title (EN / BN)</th>
+        <th>Author (EN / BN)</th>
+        <th>Have it</th>
+        <th>Status</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+
+  <script>
+    const rowsEl = document.getElementById("rows");
+    const searchEl = document.getElementById("search");
+
+    async function load() {
+      const q = encodeURIComponent(searchEl.value.trim());
+      const res = await fetch(`/api/books?q=${q}`);
+      const books = await res.json();
+      rowsEl.innerHTML = books.map(b => `
+        <tr>
+          <td><strong>${esc(b.title_en)}</strong><br><small>${esc(b.title_bn)}</small></td>
+          <td>${esc(b.author_en)}<br><small>${esc(b.author_bn)}</small></td>
+          <td><input type="checkbox" ${b.owned ? "checked" : ""} onchange="patchBook(${b.id}, {owned: this.checked})"></td>
+          <td>
+            <select onchange="patchBook(${b.id}, {read_status: this.value})">
+              ${["unread","reading","read"].map(s => `<option value="${s}" ${b.read_status===s?"selected":""}>${s}</option>`).join("")}
+            </select>
+          </td>
+          <td><button class="del" onclick="delBook(${b.id})">Delete</button></td>
+        </tr>
+      `).join("");
+    }
+
+    async function patchBook(id, data) {
+      await fetch(`/api/books/${id}`, {
+        method: "PATCH",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(data)
+      });
+    }
+
+    async function delBook(id) {
+      if (!confirm("Delete this entry?")) return;
+      await fetch(`/api/books/${id}`, { method: "DELETE" });
+      load();
+    }
+
+    document.getElementById("addForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const payload = Object.fromEntries(fd.entries());
+      payload.owned = fd.has("owned");
+      await fetch("/api/books", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(payload)
+      });
+      e.target.reset();
+      load();
+    });
+
+    searchEl.addEventListener("input", load);
+    document.getElementById("reload").addEventListener("click", load);
+    const esc = (s="") => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    load();
+  </script>
+</body>
+</html>
