@@ -8,10 +8,15 @@ export async function onRequestPatch({ env, params, request }) {
   const owned = body.owned !== undefined ? (body.owned ? 1 : 0) : current.owned;
   const read_status = body.read_status ?? current.read_status;
   const notes = body.notes ?? current.notes;
+  const title_en = body.title_en !== undefined ? String(body.title_en).trim() : current.title_en;
+  const title_bn = body.title_bn !== undefined ? String(body.title_bn).trim() : current.title_bn;
+  const author_en = body.author_en !== undefined ? String(body.author_en).trim() : current.author_en;
+  const author_bn = body.author_bn !== undefined ? String(body.author_bn).trim() : current.author_bn;
 
   await env.DB.prepare(
-    "UPDATE books SET owned = ?, read_status = ?, notes = ? WHERE id = ?"
-  ).bind(owned, read_status, notes, id).run();
+    `UPDATE books SET title_en = ?, title_bn = ?, author_en = ?, author_bn = ?,
+     owned = ?, read_status = ?, notes = ? WHERE id = ?`
+  ).bind(title_en, title_bn, author_en, author_bn, owned, read_status, notes, id).run();
 
   return Response.json({ ok: true });
 }
