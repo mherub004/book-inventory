@@ -21,9 +21,16 @@ export async function onRequestGet({ env, request }) {
 export async function onRequestPost({ env, request }) {
   const body = await request.json();
   const title_en = (body.title_en || "").trim();
+  const title_bn = (body.title_bn || "").trim();
   const author_en = (body.author_en || "").trim();
-  if (!title_en || !author_en) {
-    return Response.json({ error: "title_en and author_en required" }, { status: 400 });
+  const author_bn = (body.author_bn || "").trim();
+
+  // A book needs a title and an author in at least one of the two languages.
+  if ((!title_en && !title_bn) || (!author_en && !author_bn)) {
+    return Response.json(
+      { error: "title and author required (English or Bengali)" },
+      { status: 400 }
+    );
   }
 
   const LIMITS = { title_en: 255, title_bn: 255, author_en: 255, author_bn: 255, notes: 1000 };
@@ -38,9 +45,9 @@ export async function onRequestPost({ env, request }) {
      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
   ).bind(
     title_en,
-    (body.title_bn || "").trim(),
+    title_bn,
     author_en,
-    (body.author_bn || "").trim(),
+    author_bn,
     body.language || "both",
     body.owned ? 1 : 0,
     body.read_status || "unread",

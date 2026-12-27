@@ -6,24 +6,27 @@
   <title>Book Inventory</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Tiro+Bangla&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Tiro+Bangla&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --paper: #f6f1e7;
-      --paper-deep: #efe7d6;
-      --ink: #2a2a26;
-      --muted: #6e6a5e;
-      --faint: #9a948a;
-      --green: #2f5d4a;
-      --green-deep: #24473a;
-      --amber: #b97d22;
-      --red: #a33b2b;
-      --line: #e2dac9;
-      --serif: "Newsreader", Georgia, serif;
+      --paper: #f7f4ec;
+      --paper-2: #efeadd;
+      --panel: #1f4d3a;
+      --panel-deep: #163a2b;
+      --ink: #22271f;
+      --muted: #6f7a6e;
+      --faint: #a6afa2;
+      --line: #e0dacb;
+      --row: #fcfaf4;
+      --gold: #b08d3e;
+      --gold-soft: #f3ead6;
+      --red: #9a3b2e;
+      --serif: "Fraunces", Georgia, serif;
       --serif-bn: "Tiro Bangla", "Noto Serif Bengali", serif;
-      --sans: "Source Sans 3", system-ui, sans-serif;
+      --sans: "Public Sans", system-ui, sans-serif;
     }
     * { box-sizing: border-box; }
+    html { scrollbar-gutter: stable; }
     body {
       margin: 0;
       background: var(--paper);
@@ -32,118 +35,128 @@
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
     }
-    .wrap { max-width: 720px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    .wrap { max-width: 880px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
 
-    header { text-align: left; margin-bottom: 2rem; }
+    /* Masthead */
+    header { padding-bottom: 1.1rem; margin-bottom: 1.6rem; border-bottom: 1px solid var(--line); }
     h1 {
       font-family: var(--serif);
-      font-weight: 500;
-      font-size: 2.2rem;
-      margin: 0 0 .25rem;
-      letter-spacing: -.01em;
+      font-weight: 600;
+      font-size: 2.1rem;
+      margin: 0 0 .15rem;
+      letter-spacing: -.015em;
     }
     .tagline { color: var(--muted); margin: 0; font-size: .95rem; }
 
-    /* Hero search */
+    /* Search hero */
     .find {
-      background: var(--paper-deep);
-      border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 1.25rem 1.25rem .5rem;
-      margin-bottom: 2rem;
+      background: var(--panel);
+      border-radius: 12px;
+      padding: 1.2rem 1.2rem .6rem;
+      margin-bottom: 1.6rem;
+      color: #eef3ec;
+      box-shadow: 0 1px 0 rgba(0,0,0,.06);
     }
-    .find label { display: block; font-weight: 600; margin-bottom: .5rem; font-size: .95rem; }
-    .searchbar { display: flex; gap: .5rem; }
+    .find label { display: block; font-weight: 600; margin-bottom: .6rem; font-size: .98rem; letter-spacing: .01em; }
+    .searchbar { display: flex; }
     #search {
       flex: 1;
       font-size: 1.05rem;
-      padding: .7rem .85rem;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      background: #fffdf7;
-      font-family: var(--serif);
+      padding: .72rem .9rem;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: #fdfbf5;
       color: var(--ink);
+      font-family: var(--serif);
+      font-size: 1.08rem;
     }
-    #search:focus { outline: 2px solid var(--green); outline-offset: 1px; border-color: var(--green); }
-    .results { margin-top: .75rem; }
+    #search:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(176,141,62,.35); }
+    #search::placeholder { color: var(--faint); }
+    .results { margin-top: .4rem; }
     .result {
       display: flex;
       align-items: center;
       gap: .75rem;
-      padding: .7rem .25rem;
-      border-top: 1px solid var(--line);
+      padding: .62rem .2rem;
+      border-top: 1px solid rgba(255,255,255,.14);
     }
     .result:first-child { border-top: 0; }
     .r-main { flex: 1; min-width: 0; }
-    .r-title { font-family: var(--serif); font-size: 1.05rem; font-weight: 600; line-height: 1.25; }
-    .r-author { color: var(--muted); font-size: .9rem; }
+    .r-title { font-family: var(--serif); font-weight: 600; font-size: 1.02rem; line-height: 1.25; color: #fff; }
+    .r-title .bn { font-family: var(--serif-bn); font-weight: 400; color: #f0e4c8; }
+    .r-author { color: #c9d6cc; font-size: .86rem; }
     .r-lang {
       font-size: .72rem;
-      color: var(--green-deep);
-      background: #e3ece6;
+      color: #e7ecd9;
+      background: rgba(255,255,255,.12);
       border-radius: 999px;
-      padding: .15rem .55rem;
+      padding: .14rem .6rem;
       white-space: nowrap;
+      font-weight: 500;
     }
-    .r-lang.bn { color: #7a4d0e; background: #f3e6cf; }
+    .r-lang.bn { color: #f6e7c3; background: rgba(176,141,62,.3); }
     .r-add {
       font-family: var(--sans);
       font-weight: 600;
-      border: 1px solid var(--green);
-      color: var(--green-deep);
+      font-size: .88rem;
+      border: 1px solid var(--gold);
+      color: #f4e9c8;
       background: transparent;
-      border-radius: 8px;
-      padding: .4rem .8rem;
+      border-radius: 7px;
+      padding: .4rem .85rem;
       cursor: pointer;
       white-space: nowrap;
-      transition: background .15s, color .15s;
+      transition: background .12s, color .12s;
     }
-    .r-add:hover { background: var(--green); color: #fff; }
-    .r-add.added { background: #e3ece6; color: var(--green-deep); border-color: #c6d8cd; cursor: default; }
-    .r-note, .status-note { color: var(--muted); font-size: .85rem; padding: .5rem .25rem; }
+    .r-add:hover { background: var(--gold); color: #fff; }
+    .r-add.added { background: rgba(255,255,255,.12); color: #cfdacf; border-color: transparent; cursor: default; }
+    .r-note { color: #c9d6cc; font-size: .85rem; padding: .4rem .2rem .6rem; }
 
-    /* Manual add (collapsible) */
-    details.manual { margin-bottom: 2rem; border: 1px solid var(--line); border-radius: 10px; background: #fffdf7; }
+    /* Manual add */
+    details.manual { margin-bottom: 1.6rem; }
     details.manual summary {
       cursor: pointer;
-      padding: .8rem 1rem;
+      padding: .55rem 0;
       font-weight: 600;
       font-size: .92rem;
-      color: var(--green-deep);
+      color: var(--panel);
+      border-bottom: 1px dashed var(--line);
       list-style: none;
+      display: inline-block;
     }
-    details.manual summary::before { content: "＋ "; color: var(--green); }
-    details.manual[open] summary::before { content: "− "; }
-    .manual form { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; padding: 0 1rem 1rem; }
+    details.manual summary::before { content: "+  "; color: var(--gold); font-weight: 700; }
+    details.manual[open] summary::before { content: "–  "; }
+    .manual form { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; padding: .9rem 0 0; max-width: 640px; }
     .manual input, .manual select {
-      padding: .5rem .7rem;
+      padding: .52rem .7rem;
       border: 1px solid var(--line);
-      border-radius: 8px;
-      background: #fff;
+      border-radius: 7px;
+      background: var(--row);
       font-family: var(--sans);
       font-size: .92rem;
+      color: var(--ink);
     }
-    .manual input:focus, .manual select:focus { outline: 2px solid var(--green); outline-offset: 1px; }
-    .manual .full { grid-column: 1 / -1; }
-    .manual .owned { display: flex; align-items: center; gap: .4rem; font-size: .9rem; color: var(--ink); }
+    .manual input:focus, .manual select:focus { outline: 2px solid var(--panel); outline-offset: 1px; }
+    .manual .owned { display: flex; align-items: center; gap: .45rem; font-size: .9rem; color: var(--ink); }
     .btn {
       grid-column: 1 / -1;
       font-family: var(--sans);
       font-weight: 600;
-      background: var(--green);
+      background: var(--panel);
       color: #fff;
       border: 0;
-      border-radius: 8px;
-      padding: .65rem;
+      border-radius: 7px;
+      padding: .62rem;
       cursor: pointer;
       font-size: .95rem;
+      transition: background .12s;
     }
-    .btn:hover { background: var(--green-deep); }
+    .btn:hover { background: var(--panel-deep); }
 
-    /* Shelf */
-    .shelf-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .5rem; margin-bottom: .75rem; }
+    /* Shelf header */
+    .shelf-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .6rem; margin-bottom: .9rem; }
     h2 { font-family: var(--serif); font-weight: 600; font-size: 1.5rem; margin: 0; }
-    .filters { display: flex; gap: .4rem; flex-wrap: wrap; }
+    .filters { display: flex; gap: .35rem; flex-wrap: wrap; }
     .filters button {
       font-family: var(--sans);
       font-size: .8rem;
@@ -151,82 +164,93 @@
       background: transparent;
       color: var(--muted);
       border-radius: 999px;
-      padding: .25rem .7rem;
+      padding: .26rem .72rem;
       cursor: pointer;
+      transition: all .12s;
     }
-    .filters button.active { background: var(--green); border-color: var(--green); color: #fff; }
+    .filters button:hover { border-color: var(--faint); color: var(--ink); }
+    .filters button.active { background: var(--panel); border-color: var(--panel); color: #fff; }
 
-    .shelf { list-style: none; margin: 0; padding: 0; }
-    .shelf .empty {
-      border: 1px dashed var(--line);
-      border-radius: 10px;
-      padding: 2rem 1rem;
-      text-align: center;
+    /* Table */
+    .tbl-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--row); }
+    table { width: 100%; border-collapse: collapse; min-width: 620px; }
+    thead th {
+      font-size: .78rem;
+      font-weight: 600;
+      letter-spacing: .02em;
+      text-align: left;
       color: var(--muted);
-    }
-    .row {
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      background: #fffdf7;
-      padding: .8rem 1rem;
-      margin-bottom: .6rem;
-    }
-    .row-top { display: flex; align-items: flex-start; gap: .75rem; }
-    .row-main { flex: 1; min-width: 0; }
-    .t { font-family: var(--serif); font-weight: 600; font-size: 1.05rem; line-height: 1.25; }
-    .t .bn { font-family: var(--serif-bn); font-weight: 400; }
-    .a { color: var(--muted); font-size: .88rem; }
-    .a .bn { font-family: var(--serif-bn); }
-    .badge {
-      font-size: .72rem;
-      border-radius: 999px;
-      padding: .15rem .6rem;
+      padding: .7rem .9rem;
+      border-bottom: 2px solid var(--panel);
+      background: var(--paper-2);
       white-space: nowrap;
-      font-weight: 500;
     }
-    .badge.unread { background: #f0e6dc; color: #7a5a2a; }
-    .badge.reading { background: #e6e9f0; color: #3b4a6b; }
-    .badge.read { background: #e3ece6; color: var(--green-deep); }
-    .row-actions { display: flex; gap: .5rem; align-items: center; margin-top: .5rem; }
-    .row-actions label { display: flex; align-items: center; gap: .3rem; font-size: .85rem; color: var(--muted); cursor: pointer; }
-    .row-actions select {
-      font-family: var(--sans);
-      font-size: .82rem;
+    tbody td { padding: .7rem .9rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: #f6f2e7; }
+    .c-book { min-width: 280px; }
+    .title { font-family: var(--serif); font-weight: 600; font-size: 1.05rem; line-height: 1.3; }
+    .title .bn, .author .bn { font-family: var(--serif-bn); font-weight: 400; color: #5c4a22; }
+    .author { color: var(--muted); font-size: .88rem; margin-top: .1rem; }
+    .lang {
+      font-size: .72rem;
+      font-weight: 600;
+      color: var(--muted);
       border: 1px solid var(--line);
-      border-radius: 6px;
-      background: #fff;
-      padding: .25rem .4rem;
-      color: var(--ink);
+      border-radius: 999px;
+      padding: .14rem .6rem;
+      white-space: nowrap;
     }
+    .lang.bn { color: #7a5a12; border-color: #e0cf9f; background: var(--gold-soft); }
+    .lang.both { color: var(--panel); border-color: #bcd0c4; background: #e8f0ea; }
+    .c-owned { text-align: center; }
+    .c-owned input { width: 17px; height: 17px; accent-color: var(--panel); cursor: pointer; }
+    .status { font-family: var(--sans); font-size: .84rem; border: 1px solid var(--line); border-radius: 6px; background: #fff; padding: .3rem .5rem; color: var(--ink); cursor: pointer; }
+    .status:focus { outline: 2px solid var(--panel); outline-offset: 1px; }
+    .c-actions { text-align: right; white-space: nowrap; }
     .mini {
       font-family: var(--sans);
-      font-size: .82rem;
+      font-size: .8rem;
       border: 1px solid var(--line);
       background: transparent;
       color: var(--muted);
       border-radius: 6px;
-      padding: .25rem .55rem;
+      padding: .28rem .55rem;
       cursor: pointer;
+      transition: all .12s;
     }
     .mini:hover { border-color: var(--ink); color: var(--ink); }
     .mini.del { color: var(--red); }
     .mini.del:hover { border-color: var(--red); color: var(--red); }
-    .mini.save { border-color: var(--green); color: var(--green-deep); }
+    .mini.save { border-color: var(--panel); color: var(--panel); font-weight: 600; }
+    .mini.save:hover { background: var(--panel); color: #fff; }
 
-    .edit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-top: .6rem; }
+    /* Inline edit */
+    .edit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem; margin-top: .55rem; padding-top: .55rem; border-top: 1px dashed var(--line); }
     .edit-grid input {
-      padding: .4rem .6rem;
+      padding: .38rem .55rem;
       border: 1px solid var(--line);
       border-radius: 6px;
       background: #fff;
       font-family: var(--sans);
-      font-size: .88rem;
+      font-size: .86rem;
     }
+    .edit-actions { display: flex; gap: .4rem; margin-top: .35rem; }
 
-    footer { margin-top: 3rem; color: var(--faint); font-size: .78rem; text-align: center; }
+    .empty {
+      border: 1px dashed var(--line);
+      border-radius: 10px;
+      padding: 2.2rem 1rem;
+      text-align: center;
+      color: var(--muted);
+      background: var(--row);
+    }
+    footer { margin-top: 2.5rem; color: var(--faint); font-size: .78rem; text-align: center; }
 
-    @media (max-width: 520px) {
+    @media (max-width: 560px) {
       .manual form, .edit-grid { grid-template-columns: 1fr; }
+      .wrap { padding-top: 1.3rem; }
+      h1 { font-size: 1.8rem; }
       .result { flex-wrap: wrap; }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -238,7 +262,7 @@
   <div class="wrap">
     <header>
       <h1>Book Inventory</h1>
-      <p class="tagline">A bilingual shelf — add books in English, বাংলা, or any language.</p>
+      <p class="tagline">Your bilingual shelf — English, বাংলা, and every language in between.</p>
     </header>
 
     <section class="find">
@@ -278,14 +302,15 @@
           <button data-f="owned">Owned</button>
         </div>
       </div>
-      <ul class="shelf" id="rows"></ul>
+
+      <div id="shelfArea"></div>
     </section>
 
-    <footer>Books data from Google Books &amp; Open Library.</footer>
+    <footer>Book data from Google Books, Open Library &amp; Internet Archive.</footer>
   </div>
 
   <script>
-    const rowsEl = document.getElementById("rows");
+    const shelfArea = document.getElementById("shelfArea");
     const resultsEl = document.getElementById("results");
     const searchNote = document.getElementById("searchNote");
     const searchEl = document.getElementById("search");
@@ -302,15 +327,12 @@
       if (!code) return "EN";
       return code.toUpperCase();
     };
-    // Detect Bengali by script characters (Bengali Unicode block), not just the
-    // language field — Open Library often mislabels it.
     const hasBn = (s) => /[\u0980-\u09FF]/.test(s || "");
     const isBn = (code, title, author) =>
       ["bn","ben"].includes((code || "").toLowerCase()) || hasBn(title) || hasBn(author);
 
     /* ---------- Search & Add ---------- */
     async function searchBooks(q) {
-      // Google Books first
       try {
         const gbUrl = `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(q)}&maxResults=8`;
         const gbRes = await fetch(gbUrl);
@@ -325,11 +347,8 @@
           };
         }).filter(r => r.title);
         if (items.length) return { results: items, source: "Google Books" };
-      } catch (e) {
-        // Google Books unreachable — fall through
-      }
+      } catch (e) {}
 
-      // Fallback 1: Open Library (strong on English + transliterated names)
       try {
         const olUrl = `https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&limit=8`;
         const olRes = await fetch(olUrl);
@@ -343,7 +362,6 @@
         if (docs.length) return { results: docs, source: "Open Library" };
       } catch (e) {}
 
-      // Fallback 2: Internet Archive (strong on Bengali-script titles)
       try {
         const iaUrl = `https://archive.org/advancedsearch.php?q=${encodeURIComponent(q)}&fl%5B%5D=title&fl%5B%5D=creator&fl%5B%5D=language&rows=8&output=json`;
         const iaRes = await fetch(iaUrl);
@@ -388,12 +406,13 @@
       list.forEach(r => {
         const div = document.createElement("div");
         div.className = "result";
+        const bn = isBn(r.lang, r.title, r.author);
         div.innerHTML = `
           <div class="r-main">
-            <div class="r-title">${esc(r.title)}</div>
+            <div class="r-title">${bn ? `<span class="bn">${esc(r.title)}</span>` : esc(r.title)}</div>
             ${r.author ? `<div class="r-author">${esc(r.author)}</div>` : ""}
           </div>
-          <span class="r-lang ${isBn(r.lang, r.title, r.author) ? "bn" : ""}">${esc(langName(r.lang))}</span>
+          <span class="r-lang ${bn ? "bn" : ""}">${esc(langName(r.lang))}</span>
           <button class="r-add" type="button">Add</button>
         `;
         div.querySelector(".r-add").addEventListener("click", (e) => addFromResult(r, e.target));
@@ -413,10 +432,8 @@
           const { results, source } = await searchBooks(q);
           if (results.length) {
             renderResults(results);
-            searchNote.textContent = source ? `Results from ${source}.` : "";
             searchNote.hidden = true;
           } else {
-            resultsEl.innerHTML = "";
             searchNote.textContent = "No matches found. Try another spelling, or add it manually below.";
           }
         } catch (err) {
@@ -454,43 +471,70 @@
       return true;
     }
 
+    function bookLangBadge(b) {
+      if (b.title_bn || b.author_bn) {
+        return (b.title_en || b.author_en) ? "both" : "bn";
+      }
+      return "en";
+    }
+
     function render() {
       const list = allBooks.filter(matchesFilter);
       if (!list.length) {
-        rowsEl.innerHTML = `<li class="empty">${allBooks.length ? "Nothing here matches that filter." : "Your shelf is empty — search above to add your first book."}</li>`;
+        shelfArea.innerHTML = `<div class="empty">${allBooks.length ? "Nothing here matches that filter." : "Your shelf is empty — search above to add your first book."}</div>`;
         return;
       }
-      rowsEl.innerHTML = "";
-      list.forEach(b => {
-        const li = document.createElement("li");
-        li.className = "row";
-        li.dataset.id = b.id;
-        li.innerHTML = `
-          <div class="row-top">
-            <div class="row-main">
-              <div class="t">${esc(b.title_en)}${b.title_bn ? `<span class="bn"> · ${esc(b.title_bn)}</span>` : ""}</div>
-              <div class="a">${esc(b.author_en)}${b.author_bn ? `<span class="bn"> · ${esc(b.author_bn)}</span>` : ""}</div>
-            </div>
-            <span class="badge ${esc(b.read_status)}">${esc(b.read_status)}</span>
-          </div>
-          <div class="row-actions">
-            <label><input type="checkbox" ${b.owned ? "checked" : ""} onchange="patchBook(${b.id}, {owned: this.checked})" /> Owned</label>
-            <select onchange="patchBook(${b.id}, {read_status: this.value})">
-              ${["unread","reading","read"].map(s => `<option value="${s}" ${b.read_status===s?"selected":""}>${s}</option>`).join("")}
-            </select>
-            <button class="mini" onclick="editRow(${b.id})">Edit</button>
-            <button class="mini del" onclick="delBook(${b.id})">Delete</button>
-          </div>
+      const rows = list.map(b => {
+        const lb = bookLangBadge(b);
+        const langLabel = lb === "bn" ? "বাংলা" : lb === "both" ? "EN / বাংলা" : "EN";
+        return `
+          <tr data-id="${b.id}">
+            <td class="c-book">
+              <div class="title">
+                ${b.title_en ? esc(b.title_en) : ""}${b.title_bn ? ` <span class="bn">${esc(b.title_bn)}</span>` : ""}
+              </div>
+              <div class="author">
+                ${b.author_en ? esc(b.author_en) : ""}${b.author_bn ? ` <span class="bn">${esc(b.author_bn)}</span>` : ""}
+              </div>
+            </td>
+            <td><span class="lang ${lb}">${langLabel}</span></td>
+            <td class="c-owned"><input type="checkbox" ${b.owned ? "checked" : ""} onchange="patchBook(${b.id}, {owned: this.checked})" title="Owned" /></td>
+            <td>
+              <select class="status" onchange="patchBook(${b.id}, {read_status: this.value})">
+                ${["unread","reading","read"].map(s => `<option value="${s}" ${b.read_status===s?"selected":""}>${s}</option>`).join("")}
+              </select>
+            </td>
+            <td class="c-actions">
+              <button class="mini" onclick="editRow(${b.id})">Edit</button>
+              <button class="mini del" onclick="delBook(${b.id})">Delete</button>
+            </td>
+          </tr>
         `;
-        rowsEl.appendChild(li);
-      });
+      }).join("");
+      shelfArea.innerHTML = `
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Book</th>
+                <th>Language</th>
+                <th class="c-owned">Have</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `;
     }
 
     function editRow(id) {
-      const li = document.querySelector(`.row[data-id="${id}"]`);
+      const tr = document.querySelector(`tr[data-id="${id}"]`);
       const b = allBooks.find(x => x.id === id);
-      if (!li || !b) return;
-      const existing = li.querySelector(".edit-grid");
+      if (!tr || !b) return;
+      const cell = tr.querySelector(".c-book");
+      const existing = cell.querySelector(".edit-grid");
       if (existing) { existing.remove(); return; }
       const g = document.createElement("div");
       g.className = "edit-grid";
@@ -499,8 +543,10 @@
         <input data-k="title_bn" value="${esc(b.title_bn)}" placeholder="Title (বাংলা)" />
         <input data-k="author_en" value="${esc(b.author_en)}" placeholder="Author (English)" />
         <input data-k="author_bn" value="${esc(b.author_bn)}" placeholder="Author (বাংলা)" />
-        <button class="mini save" type="button">Save</button>
-        <button class="mini" type="button">Cancel</button>
+        <div class="edit-actions">
+          <button class="mini save" type="button">Save</button>
+          <button class="mini" type="button">Cancel</button>
+        </div>
       `;
       g.querySelector(".mini.save").addEventListener("click", async () => {
         const data = {};
@@ -513,7 +559,7 @@
         if (res.ok) load();
       });
       g.querySelector(".mini:last-child").addEventListener("click", () => g.remove());
-      li.appendChild(g);
+      cell.appendChild(g);
     }
 
     async function patchBook(id, data) {
