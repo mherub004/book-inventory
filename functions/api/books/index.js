@@ -26,6 +26,13 @@ export async function onRequestPost({ env, request }) {
     return Response.json({ error: "title_en and author_en required" }, { status: 400 });
   }
 
+  const LIMITS = { title_en: 255, title_bn: 255, author_en: 255, author_bn: 255, notes: 1000 };
+  for (const [k, max] of Object.entries(LIMITS)) {
+    if (body[k] !== undefined && String(body[k]).trim().length > max) {
+      return Response.json({ error: `${k} too long (max ${max} chars)` }, { status: 400 });
+    }
+  }
+
   const res = await env.DB.prepare(
     `INSERT INTO books (title_en, title_bn, author_en, author_bn, language, owned, read_status, notes)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?)`

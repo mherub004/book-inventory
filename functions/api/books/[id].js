@@ -5,6 +5,13 @@ export async function onRequestPatch({ env, params, request }) {
   const current = await env.DB.prepare("SELECT * FROM books WHERE id = ?").bind(id).first();
   if (!current) return Response.json({ error: "Not found" }, { status: 404 });
 
+  const LIMITS = { title_en: 255, title_bn: 255, author_en: 255, author_bn: 255, notes: 1000 };
+  for (const [k, max] of Object.entries(LIMITS)) {
+    if (body[k] !== undefined && String(body[k]).trim().length > max) {
+      return Response.json({ error: `${k} too long (max ${max} chars)` }, { status: 400 });
+    }
+  }
+
   const owned = body.owned !== undefined ? (body.owned ? 1 : 0) : current.owned;
   const read_status = body.read_status ?? current.read_status;
   const notes = body.notes ?? current.notes;

@@ -393,7 +393,7 @@
             <div class="r-title">${esc(r.title)}</div>
             ${r.author ? `<div class="r-author">${esc(r.author)}</div>` : ""}
           </div>
-          <span class="r-lang ${isBn(r.lang, r.title, r.author) ? "bn" : ""}">${langName(r.lang)}</span>
+          <span class="r-lang ${isBn(r.lang, r.title, r.author) ? "bn" : ""}">${esc(langName(r.lang))}</span>
           <button class="r-add" type="button">Add</button>
         `;
         div.querySelector(".r-add").addEventListener("click", (e) => addFromResult(r, e.target));
