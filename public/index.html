@@ -638,8 +638,13 @@
       }
 
       shelfListEl.innerHTML = filtered.map(b => {
-        // Properly escape and validate book ID to prevent XSS
-        const safeId = String(Math.max(1, Math.floor(Number(b.id) || 0)));
+        // Strict ID validation — skip cards with invalid IDs to prevent fail-open
+        const rawId = Number(b.id);
+        if (!Number.isInteger(rawId) || rawId < 1) {
+          console.error('Invalid book ID:', b.id);
+          return '';
+        }
+        const safeId = String(rawId);
         return `
           <div class="book-card" data-book-id="${safeId}">
             <div class="card-main">
@@ -675,47 +680,37 @@
           </div>
         `;
       }).join('');
+    }
 
-      // Add event listeners using data attributes instead of inline onclick
-      shelfListEl.querySelectorAll('[data-status]').forEach(select => {
-        select.addEventListener('change', (e) => {
-          const id = parseInt(e.target.dataset.status);
+    // Initialize shelf listeners once (event delegation, not per-render)
+    function initShelfListeners() {
+      shelfListEl.addEventListener('change', (e) => {
+        if (e.target.matches('[data-status]')) {
+          const id = parseInt(e.target.dataset.status, 10);
+          if (!Number.isInteger(id) || id < 1) return;
           const status = e.target.value;
           const card = e.target.closest('.book-card');
-          // Update the status badge styling
+          if (!card) return;
           card.querySelector('.card-status').className = `card-status status-${status}`;
-          // Update options
-          Array.from(card.querySelectorAll('.card-status option')).forEach(opt => {
-            opt.selected = opt.value === status;
-          });
           patchBook(id, { read_status: status });
-        });
-      });
-
-      shelfListEl.querySelectorAll('[data-owned]').forEach(cb => {
-        cb.addEventListener('change', (e) => {
-          const id = parseInt(e.target.dataset.owned);
+        } else if (e.target.matches('[data-owned]')) {
+          const id = parseInt(e.target.dataset.owned, 10);
+          if (!Number.isInteger(id) || id < 1) return;
           patchBook(id, { owned: e.target.checked });
-        });
+        }
       });
 
-      // Event delegation for card actions
       shelfListEl.addEventListener('click', (e) => {
-        const target = e.target.closest('[data-action]');
-        if (!target) return;
-        
-        const action = target.dataset.action;
-        const bookId = parseInt(target.dataset.bookId);
-        
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const bookId = parseInt(btn.dataset.bookId, 10);
+        if (!Number.isInteger(bookId) || bookId < 1) return;
+        const action = btn.dataset.action;
         if (action === 'edit') {
-          const editDiv = document.querySelector(`.card-edit[data-edit-for="${bookId}"]`);
-          if (editDiv.style.display === 'none') {
-            editDiv.style.display = 'block';
-          } else {
-            editDiv.style.display = 'none';
-          }
+          const editDiv = shelfListEl.querySelector(`.card-edit[data-edit-for="${bookId}"]`);
+          if (editDiv) editDiv.style.display = editDiv.style.display === 'none' ? 'block' : 'none';
         } else if (action === 'cancel-edit') {
-          const editDiv = document.querySelector(`.card-edit[data-edit-for="${bookId}"]`);
+          const editDiv = shelfListEl.querySelector(`.card-edit[data-edit-for="${bookId}"]`);
           if (editDiv) editDiv.style.display = 'none';
         } else if (action === 'save-edit') {
           saveEdit(bookId);
@@ -775,6 +770,9 @@
       e.target.classList.add('active');
       renderBooks();
     });
+
+    // Initialize shelf listeners once
+    initShelfListeners();
 
     // Initial load
     loadBooks();
