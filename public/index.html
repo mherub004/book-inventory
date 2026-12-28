@@ -318,7 +318,7 @@
       margin-top: .625rem;
       padding-top: .625rem;
       border-top: 1px dashed var(--border);
-      display: flex;
+      display: none;
       flex-direction: column;
       gap: .5rem;
     }
@@ -364,7 +364,7 @@
   <div class="wrap">
     <header>
       <h1>Book Shelf</h1>
-      <p class="subtitle">Your bilingual collection — English, বান্গলা, and everything in between.</p>
+      <p class="subtitle">Your bilingual collection — English, বাংলা, and everything in between.</p>
     </header>
 
     <!-- Search -->
@@ -423,7 +423,7 @@
     let currentFilter = 'all';
     let debounceTimer = null;
 
-    // Escape HTML
+    // Escape HTML for text content
     const esc = s => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
     // Detect Bengali script
@@ -622,7 +622,7 @@
       return true;
     }
 
-    // Render book cards
+    // Render book cards - XSS protected
     function renderBooks() {
       const filtered = books.filter(matchesFilter);
       shelfCountEl.textContent = `(${filtered.length})`;
@@ -637,42 +637,46 @@
         return;
       }
 
-      shelfListEl.innerHTML = filtered.map(b => `
-        <div class="book-card" data-id="${b.id}">
-          <div class="card-main">
-            <h3 class="card-title">
-              ${esc(b.title_en)}${b.title_bn ? ` <span class="bn"> · ${esc(b.title_bn)}</span>` : ''}
-            </h3>
-            <p class="card-author">
-              ${esc(b.author_en)}${b.author_bn ? ` <span class="bn"> · ${esc(b.author_bn)}</span>` : ''}
-            </p>
-            <select class="card-status status-${b.read_status}" data-status="${b.id}">
-              <option value="unread" ${b.read_status === 'unread' ? 'selected' : ''}>Unread</option>
-              <option value="reading" ${b.read_status === 'reading' ? 'selected' : ''}>Reading</option>
-              <option value="read" ${b.read_status === 'read' ? 'selected' : ''}>Read</option>
-            </select>
-          </div>
-          <div class="card-actions">
-            <input type="checkbox" class="card-owned" ${b.owned ? 'checked' : ''} data-owned="${b.id}" title="Owned" />
-            <button class="card-btn" onclick="toggleEdit(${b.id})">Edit</button>
-            <button class="card-btn delete" onclick="deleteBook(${b.id})">Delete</button>
-          </div>
-          <div id="edit-${b.id}" class="card-edit" style="display:none;">
-            <div class="edit-inputs">
-              <input class="edit-input" data-key="title_en" value="${esc(b.title_en)}" placeholder="Title (EN)" />
-              <input class="edit-input" data-key="title_bn" value="${esc(b.title_bn)}" placeholder="Title (BN)" />
-              <input class="edit-input" data-key="author_en" value="${esc(b.author_en)}" placeholder="Author (EN)" />
-              <input class="edit-input" data-key="author_bn" value="${esc(b.author_bn)}" placeholder="Author (BN)" />
+      shelfListEl.innerHTML = filtered.map(b => {
+        // Properly escape and validate book ID to prevent XSS
+        const safeId = String(Math.max(1, Math.floor(Number(b.id) || 0)));
+        return `
+          <div class="book-card" data-book-id="${safeId}">
+            <div class="card-main">
+              <h3 class="card-title">
+                ${esc(b.title_en)}${b.title_bn ? ` <span class="bn"> · ${esc(b.title_bn)}</span>` : ''}
+              </h3>
+              <p class="card-author">
+                ${esc(b.author_en)}${b.author_bn ? ` <span class="bn"> · ${esc(b.author_bn)}</span>` : ''}
+              </p>
+              <select class="card-status status-${esc(b.read_status)}" data-status="${safeId}">
+                <option value="unread" ${b.read_status === 'unread' ? 'selected' : ''}>Unread</option>
+                <option value="reading" ${b.read_status === 'reading' ? 'selected' : ''}>Reading</option>
+                <option value="read" ${b.read_status === 'read' ? 'selected' : ''}>Read</option>
+              </select>
             </div>
-            <div class="edit-actions">
-              <button class="card-btn" onclick="cancelEdit(${b.id})">Cancel</button>
-              <button class="card-btn" style="background:var(--accent);color:#fff;border-color:var(--accent);" onclick="saveEdit(${b.id})">Save</button>
+            <div class="card-actions">
+              <input type="checkbox" class="card-owned" ${b.owned ? 'checked' : ''} data-owned="${safeId}" title="Owned" />
+              <button class="card-btn" data-action="edit" data-book-id="${safeId}">Edit</button>
+              <button class="card-btn delete" data-action="delete" data-book-id="${safeId}">Delete</button>
+            </div>
+            <div class="card-edit" data-edit-for="${safeId}">
+              <div class="edit-inputs">
+                <input class="edit-input" data-key="title_en" value="${esc(b.title_en)}" placeholder="Title (EN)" />
+                <input class="edit-input" data-key="title_bn" value="${esc(b.title_bn)}" placeholder="Title (BN)" />
+                <input class="edit-input" data-key="author_en" value="${esc(b.author_en)}" placeholder="Author (EN)" />
+                <input class="edit-input" data-key="author_bn" value="${esc(b.author_bn)}" placeholder="Author (BN)" />
+              </div>
+              <div class="edit-actions">
+                <button class="card-btn" data-action="cancel-edit" data-book-id="${safeId}">Cancel</button>
+                <button class="card-btn" data-action="save-edit" data-book-id="${safeId}" style="background:var(--accent);color:#fff;border-color:var(--accent);">Save</button>
+              </div>
             </div>
           </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
 
-      // Add event listeners for status change and owned checkbox
+      // Add event listeners using data attributes instead of inline onclick
       shelfListEl.querySelectorAll('[data-status]').forEach(select => {
         select.addEventListener('change', (e) => {
           const id = parseInt(e.target.dataset.status);
@@ -694,6 +698,31 @@
           patchBook(id, { owned: e.target.checked });
         });
       });
+
+      // Event delegation for card actions
+      shelfListEl.addEventListener('click', (e) => {
+        const target = e.target.closest('[data-action]');
+        if (!target) return;
+        
+        const action = target.dataset.action;
+        const bookId = parseInt(target.dataset.bookId);
+        
+        if (action === 'edit') {
+          const editDiv = document.querySelector(`.card-edit[data-edit-for="${bookId}"]`);
+          if (editDiv.style.display === 'none') {
+            editDiv.style.display = 'block';
+          } else {
+            editDiv.style.display = 'none';
+          }
+        } else if (action === 'cancel-edit') {
+          const editDiv = document.querySelector(`.card-edit[data-edit-for="${bookId}"]`);
+          if (editDiv) editDiv.style.display = 'none';
+        } else if (action === 'save-edit') {
+          saveEdit(bookId);
+        } else if (action === 'delete') {
+          deleteBook(bookId);
+        }
+      });
     }
 
     // API helpers
@@ -713,22 +742,10 @@
       }
     }
 
-    // Edit functionality
-    function toggleEdit(id) {
-      const editDiv = document.getElementById(`edit-${id}`);
-      if (editDiv.style.display === 'none') {
-        editDiv.style.display = 'block';
-      } else {
-        editDiv.style.display = 'none';
-      }
-    }
-
-    function cancelEdit(id) {
-      document.getElementById(`edit-${id}`).style.display = 'none';
-    }
-
     async function saveEdit(id) {
-      const editDiv = document.getElementById(`edit-${id}`);
+      const editDiv = document.querySelector(`.card-edit[data-edit-for="${id}"]`);
+      if (!editDiv) return;
+      
       const data = {};
       editDiv.querySelectorAll('.edit-input').forEach(inp => {
         const key = inp.dataset.key;
