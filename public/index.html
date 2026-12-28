@@ -3,588 +3,764 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Book Inventory</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Tiro+Bangla&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <title>Book Shelf</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=Tiro+Bangla&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --paper: #f7f4ec;
-      --paper-2: #efeadd;
-      --panel: #1f4d3a;
-      --panel-deep: #163a2b;
-      --ink: #22271f;
-      --muted: #6f7a6e;
-      --faint: #a6afa2;
-      --line: #e0dacb;
-      --row: #fcfaf4;
-      --gold: #b08d3e;
-      --gold-soft: #f3ead6;
-      --red: #9a3b2e;
-      --serif: "Fraunces", Georgia, serif;
-      --serif-bn: "Tiro Bangla", "Noto Serif Bengali", serif;
-      --sans: "Public Sans", system-ui, sans-serif;
+      --bg: #faf9f6;
+      --card: #ffffff;
+      --border: #eae8e3;
+      --text: #1a1a18;
+      --sub: #6b6560;
+      --accent: #2c4a3a;
+      --accent-light: #e8f0eb;
+      --reading: #3b6ea5;
+      --reading-light: #e0ecf5;
+      --read: #5a8a4a;
+      --read-light: #e4f0dd;
+      --unread: #8a7a5a;
+      --unread-light: #f0ece0;
+      --danger: #c44;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(0,0,0,.04), 0 1px 2px rgba(0,0,0,.06);
+      --shadow-hover: 0 4px 12px rgba(0,0,0,.08), 0 2px 4px rgba(0,0,0,.06);
     }
     * { box-sizing: border-box; }
-    html { scrollbar-gutter: stable; }
     body {
       margin: 0;
-      background: var(--paper);
-      color: var(--ink);
-      font-family: var(--sans);
-      line-height: 1.5;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, sans-serif;
       -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
     }
-    .wrap { max-width: 880px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 2.5rem 1.25rem 3rem; }
 
-    /* Masthead */
-    header { padding-bottom: 1.1rem; margin-bottom: 1.6rem; border-bottom: 1px solid var(--line); }
+    /* Header */
+    header { margin-bottom: 2.5rem; }
     h1 {
-      font-family: var(--serif);
+      font-family: 'Source Serif 4', Georgia, serif;
       font-weight: 600;
-      font-size: 2.1rem;
-      margin: 0 0 .15rem;
-      letter-spacing: -.015em;
+      font-size: 2rem;
+      margin: 0 0 .35rem;
+      letter-spacing: -.02em;
+      color: var(--text);
     }
-    .tagline { color: var(--muted); margin: 0; font-size: .95rem; }
+    .subtitle { color: var(--sub); font-size: .92rem; margin: 0; }
 
-    /* Search hero */
-    .find {
-      background: var(--panel);
-      border-radius: 12px;
-      padding: 1.2rem 1.2rem .6rem;
-      margin-bottom: 1.6rem;
-      color: #eef3ec;
-      box-shadow: 0 1px 0 rgba(0,0,0,.06);
-    }
-    .find label { display: block; font-weight: 600; margin-bottom: .6rem; font-size: .98rem; letter-spacing: .01em; }
-    .searchbar { display: flex; }
-    #search {
-      flex: 1;
+    /* Search Bar */
+    .search-wrap { position: relative; margin-bottom: 2rem; }
+    .search-bar {
+      width: 100%;
+      padding: 1rem 1.25rem;
       font-size: 1.05rem;
-      padding: .72rem .9rem;
-      border: 1px solid transparent;
-      border-radius: 8px;
-      background: #fdfbf5;
-      color: var(--ink);
-      font-family: var(--serif);
-      font-size: 1.08rem;
+      font-family: 'Source Serif 4', Georgia, serif;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--card);
+      color: var(--text);
+      transition: border-color .2s, box-shadow .2s;
     }
-    #search:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(176,141,62,.35); }
-    #search::placeholder { color: var(--faint); }
-    .results { margin-top: .4rem; }
-    .result {
+    .search-bar:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-light);
+    }
+    .search-bar::placeholder { color: #b5b0a8; }
+
+    /* Search Results Dropdown */
+    .search-results {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-hover);
+      max-height: 400px;
+      overflow-y: auto;
+      z-index: 10;
+      display: none;
+    }
+    .search-results.active { display: block; }
+    .search-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: .85rem 1rem;
+      border-bottom: 1px solid var(--border);
+      transition: background .15s;
+    }
+    .search-item:last-child { border-bottom: none; }
+    .search-item:hover { background: #f5f4f0; }
+    .search-info { flex: 1; min-width: 0; }
+    .search-title { font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-size: .95rem; color: var(--text); }
+    .search-author { font-size: .82rem; color: var(--sub); margin-top: .15rem; }
+    .search-lang {
+      font-size: .72rem;
+      font-weight: 600;
+      padding: .25rem .6rem;
+      border-radius: 999px;
+      background: var(--unread-light);
+      color: var(--unread);
+      white-space: nowrap;
+    }
+    .search-lang.bn { background: var(--reading-light); color: var(--reading); }
+    .btn-add {
+      margin-left: .75rem;
+      padding: .45rem 1rem;
+      font-size: .82rem;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background .15s;
+    }
+    .btn-add:hover { background: #1e3528; }
+    .btn-add.added { background: #999; cursor: default; }
+    .search-msg { padding: 1rem; text-align: center; color: var(--sub); font-size: .88rem; }
+
+    /* Manual Add */
+    .manual-toggle {
+      display: inline-block;
+      padding: .6rem 1rem;
+      font-size: .88rem;
+      font-weight: 500;
+      color: var(--sub);
+      background: none;
+      border: 1.5px dashed var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      margin-bottom: 1.5rem;
+      transition: all .15s;
+      font-family: 'Inter', sans-serif;
+    }
+    .manual-toggle:hover { color: var(--text); border-color: var(--text); }
+
+    .manual-form { display: none; margin-bottom: 2rem; }
+    .manual-form.active { display: block; }
+    .manual-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: .75rem;
+      background: var(--card);
+      padding: 1.25rem;
+      border-radius: var(--radius);
+      border: 1.5px solid var(--border);
+    }
+    .manual-input {
+      padding: .65rem .85rem;
+      font-size: .9rem;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      font-family: 'Inter', sans-serif;
+      color: var(--text);
+      transition: border-color .15s;
+    }
+    .manual-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .manual-select {
+      padding: .65rem .85rem;
+      font-size: .9rem;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      background: var(--bg);
+      font-family: 'Inter', sans-serif;
+      color: var(--text);
+    }
+    .manual-actions {
       display: flex;
       align-items: center;
       gap: .75rem;
-      padding: .62rem .2rem;
-      border-top: 1px solid rgba(255,255,255,.14);
-    }
-    .result:first-child { border-top: 0; }
-    .r-main { flex: 1; min-width: 0; }
-    .r-title { font-family: var(--serif); font-weight: 600; font-size: 1.02rem; line-height: 1.25; color: #fff; }
-    .r-title .bn { font-family: var(--serif-bn); font-weight: 400; color: #f0e4c8; }
-    .r-author { color: #c9d6cc; font-size: .86rem; }
-    .r-lang {
-      font-size: .72rem;
-      color: #e7ecd9;
-      background: rgba(255,255,255,.12);
-      border-radius: 999px;
-      padding: .14rem .6rem;
-      white-space: nowrap;
-      font-weight: 500;
-    }
-    .r-lang.bn { color: #f6e7c3; background: rgba(176,141,62,.3); }
-    .r-add {
-      font-family: var(--sans);
-      font-weight: 600;
-      font-size: .88rem;
-      border: 1px solid var(--gold);
-      color: #f4e9c8;
-      background: transparent;
-      border-radius: 7px;
-      padding: .4rem .85rem;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background .12s, color .12s;
-    }
-    .r-add:hover { background: var(--gold); color: #fff; }
-    .r-add.added { background: rgba(255,255,255,.12); color: #cfdacf; border-color: transparent; cursor: default; }
-    .r-note { color: #c9d6cc; font-size: .85rem; padding: .4rem .2rem .6rem; }
-
-    /* Manual add */
-    details.manual { margin-bottom: 1.6rem; }
-    details.manual summary {
-      cursor: pointer;
-      padding: .55rem 0;
-      font-weight: 600;
-      font-size: .92rem;
-      color: var(--panel);
-      border-bottom: 1px dashed var(--line);
-      list-style: none;
-      display: inline-block;
-    }
-    details.manual summary::before { content: "+  "; color: var(--gold); font-weight: 700; }
-    details.manual[open] summary::before { content: "–  "; }
-    .manual form { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; padding: .9rem 0 0; max-width: 640px; }
-    .manual input, .manual select {
-      padding: .52rem .7rem;
-      border: 1px solid var(--line);
-      border-radius: 7px;
-      background: var(--row);
-      font-family: var(--sans);
-      font-size: .92rem;
-      color: var(--ink);
-    }
-    .manual input:focus, .manual select:focus { outline: 2px solid var(--panel); outline-offset: 1px; }
-    .manual .owned { display: flex; align-items: center; gap: .45rem; font-size: .9rem; color: var(--ink); }
-    .btn {
       grid-column: 1 / -1;
-      font-family: var(--sans);
+      margin-top: .25rem;
+    }
+    .manual-submit {
+      padding: .65rem 1.5rem;
+      font-size: .9rem;
       font-weight: 600;
-      background: var(--panel);
+      font-family: 'Inter', sans-serif;
+      background: var(--accent);
       color: #fff;
-      border: 0;
-      border-radius: 7px;
-      padding: .62rem;
+      border: none;
+      border-radius: 8px;
       cursor: pointer;
-      font-size: .95rem;
-      transition: background .12s;
+      transition: background .15s;
     }
-    .btn:hover { background: var(--panel-deep); }
+    .manual-submit:hover { background: #1e3528; }
+    .manual-checkbox {
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      font-size: .88rem;
+      color: var(--sub);
+      cursor: pointer;
+    }
+    .manual-checkbox input { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
 
-    /* Shelf header */
-    .shelf-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .6rem; margin-bottom: .9rem; }
-    h2 { font-family: var(--serif); font-weight: 600; font-size: 1.5rem; margin: 0; }
-    .filters { display: flex; gap: .35rem; flex-wrap: wrap; }
-    .filters button {
-      font-family: var(--sans);
+    /* Shelf Section */
+    .shelf-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+    .shelf-title { font-family: 'Source Serif 4', Georgia, serif; font-weight: 600; font-size: 1.35rem; margin: 0; }
+    .shelf-count { color: var(--sub); font-size: .88rem; margin-left: .5rem; }
+
+    .filters { display: flex; gap: .4rem; }
+    .filter-btn {
+      padding: .35rem .85rem;
       font-size: .8rem;
-      border: 1px solid var(--line);
+      font-weight: 500;
+      font-family: 'Inter', sans-serif;
       background: transparent;
-      color: var(--muted);
+      color: var(--sub);
+      border: 1.5px solid var(--border);
       border-radius: 999px;
-      padding: .26rem .72rem;
       cursor: pointer;
-      transition: all .12s;
+      transition: all .15s;
     }
-    .filters button:hover { border-color: var(--faint); color: var(--ink); }
-    .filters button.active { background: var(--panel); border-color: var(--panel); color: #fff; }
+    .filter-btn:hover { border-color: var(--sub); color: var(--text); }
+    .filter-btn.active { background: var(--text); border-color: var(--text); color: #fff; }
 
-    /* Table */
-    .tbl-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--row); }
-    table { width: 100%; border-collapse: collapse; min-width: 620px; }
-    thead th {
+    /* Book Cards */
+    .shelf-list { display: flex; flex-direction: column; gap: .625rem; }
+    .book-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      padding: 1.1rem 1.25rem;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      transition: all .2s;
+      position: relative;
+    }
+    .book-card:hover {
+      box-shadow: var(--shadow-hover);
+      border-color: #d5d2cb;
+    }
+    .book-card:hover .card-actions { opacity: 1; }
+    
+    .card-main { flex: 1; min-width: 0; }
+    .card-title {
+      font-family: 'Source Serif 4', Georgia, serif;
+      font-weight: 600;
+      font-size: 1.05rem;
+      line-height: 1.35;
+      color: var(--text);
+      margin: 0;
+    }
+    .card-title .bn { font-family: 'Tiro Bangla', serif; font-weight: 400; }
+    .card-author {
+      font-size: .88rem;
+      color: var(--sub);
+      margin-top: .25rem;
+    }
+    .card-author .bn { font-family: 'Tiro Bangla', serif; font-weight: 400; }
+
+    .card-status {
+      display: inline-flex;
+      align-items: center;
+      gap: .35rem;
+      padding: .3rem .7rem;
+      font-size: .75rem;
+      font-weight: 500;
+      border-radius: 999px;
+      margin-top: .5rem;
+      cursor: pointer;
+      border: none;
+      font-family: 'Inter', sans-serif;
+      transition: all .15s;
+    }
+    .card-status:focus { outline: 2px solid currentColor; outline-offset: 2px; }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .status-reading { background: var(--reading-light); color: var(--reading); }
+    .status-reading .status-dot { background: var(--reading); }
+    .status-read { background: var(--read-light); color: var(--read); }
+    .status-read .status-dot { background: var(--read); }
+    .status-unread { background: var(--unread-light); color: var(--unread); }
+    .status-unread .status-dot { background: var(--unread); }
+
+    .card-actions {
+      display: flex;
+      gap: .4rem;
+      opacity: 0;
+      transition: opacity .15s;
+      flex-shrink: 0;
+    }
+    .card-owned {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .card-btn {
+      padding: .35rem .65rem;
       font-size: .78rem;
-      font-weight: 600;
-      letter-spacing: .02em;
-      text-align: left;
-      color: var(--muted);
-      padding: .7rem .9rem;
-      border-bottom: 2px solid var(--panel);
-      background: var(--paper-2);
-      white-space: nowrap;
-    }
-    tbody td { padding: .7rem .9rem; border-bottom: 1px solid var(--line); vertical-align: top; }
-    tbody tr:last-child td { border-bottom: 0; }
-    tbody tr:hover { background: #f6f2e7; }
-    .c-book { min-width: 280px; }
-    .title { font-family: var(--serif); font-weight: 600; font-size: 1.05rem; line-height: 1.3; }
-    .title .bn, .author .bn { font-family: var(--serif-bn); font-weight: 400; color: #5c4a22; }
-    .author { color: var(--muted); font-size: .88rem; margin-top: .1rem; }
-    .lang {
-      font-size: .72rem;
-      font-weight: 600;
-      color: var(--muted);
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      padding: .14rem .6rem;
-      white-space: nowrap;
-    }
-    .lang.bn { color: #7a5a12; border-color: #e0cf9f; background: var(--gold-soft); }
-    .lang.both { color: var(--panel); border-color: #bcd0c4; background: #e8f0ea; }
-    .c-owned { text-align: center; }
-    .c-owned input { width: 17px; height: 17px; accent-color: var(--panel); cursor: pointer; }
-    .status { font-family: var(--sans); font-size: .84rem; border: 1px solid var(--line); border-radius: 6px; background: #fff; padding: .3rem .5rem; color: var(--ink); cursor: pointer; }
-    .status:focus { outline: 2px solid var(--panel); outline-offset: 1px; }
-    .c-actions { text-align: right; white-space: nowrap; }
-    .mini {
-      font-family: var(--sans);
-      font-size: .8rem;
-      border: 1px solid var(--line);
+      font-weight: 500;
+      font-family: 'Inter', sans-serif;
       background: transparent;
-      color: var(--muted);
+      border: 1.5px solid var(--border);
       border-radius: 6px;
-      padding: .28rem .55rem;
       cursor: pointer;
-      transition: all .12s;
+      color: var(--sub);
+      transition: all .15s;
     }
-    .mini:hover { border-color: var(--ink); color: var(--ink); }
-    .mini.del { color: var(--red); }
-    .mini.del:hover { border-color: var(--red); color: var(--red); }
-    .mini.save { border-color: var(--panel); color: var(--panel); font-weight: 600; }
-    .mini.save:hover { background: var(--panel); color: #fff; }
+    .card-btn:hover { border-color: var(--text); color: var(--text); }
+    .card-btn.delete { color: var(--danger); border-color: #fcc; }
+    .card-btn.delete:hover { background: #fef2f2; border-color: var(--danger); }
 
-    /* Inline edit */
-    .edit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem; margin-top: .55rem; padding-top: .55rem; border-top: 1px dashed var(--line); }
-    .edit-grid input {
-      padding: .38rem .55rem;
-      border: 1px solid var(--line);
+    .card-edit {
+      margin-top: .625rem;
+      padding-top: .625rem;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: .5rem;
+    }
+    .edit-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: .5rem;
+    }
+    .edit-input {
+      padding: .5rem .65rem;
+      font-size: .82rem;
+      border: 1.5px solid var(--border);
       border-radius: 6px;
-      background: #fff;
-      font-family: var(--sans);
-      font-size: .86rem;
+      font-family: 'Inter', sans-serif;
+      color: var(--text);
+      transition: border-color .15s;
     }
-    .edit-actions { display: flex; gap: .4rem; margin-top: .35rem; }
+    .edit-input:focus { outline: none; border-color: var(--accent); }
+    .edit-actions { display: flex; gap: .4rem; justify-content: flex-end; }
 
-    .empty {
-      border: 1px dashed var(--line);
-      border-radius: 10px;
-      padding: 2.2rem 1rem;
+    /* Empty State */
+    .empty-state {
       text-align: center;
-      color: var(--muted);
-      background: var(--row);
+      padding: 3rem 1.5rem;
+      color: var(--sub);
+      font-size: .92rem;
     }
-    footer { margin-top: 2.5rem; color: var(--faint); font-size: .78rem; text-align: center; }
+    .empty-state-icon { font-size: 2.5rem; margin-bottom: .75rem; opacity: .4; }
+    .empty-state-text { margin: 0; }
 
-    @media (max-width: 560px) {
-      .manual form, .edit-grid { grid-template-columns: 1fr; }
-      .wrap { padding-top: 1.3rem; }
-      h1 { font-size: 1.8rem; }
-      .result { flex-wrap: wrap; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      * { transition: none !important; }
+    footer { margin-top: 3rem; text-align: center; color: var(--sub); font-size: .78rem; }
+
+    @media (max-width: 600px) {
+      .wrap { padding: 1.5rem 1rem 2rem; }
+      h1 { font-size: 1.65rem; }
+      .manual-grid { grid-template-columns: 1fr; }
+      .book-card { padding: .9rem 1rem; }
+      .edit-inputs { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header>
-      <h1>Book Inventory</h1>
-      <p class="tagline">Your bilingual shelf — English, বাংলা, and every language in between.</p>
+      <h1>Book Shelf</h1>
+      <p class="subtitle">Your bilingual collection — English, বান্গলা, and everything in between.</p>
     </header>
 
-    <section class="find">
-      <label for="search">Find a book to add</label>
-      <div class="searchbar">
-        <input id="search" type="search" placeholder="Title or author…" autocomplete="off" />
-      </div>
-      <div id="results" class="results"></div>
-      <div id="searchNote" class="r-note" hidden></div>
-    </section>
+    <!-- Search -->
+    <div class="search-wrap">
+      <input id="search" class="search-bar" type="search" placeholder="Search a book to add..." autocomplete="off" />
+      <div id="searchResults" class="search-results"></div>
+    </div>
 
-    <details class="manual">
-      <summary>Add a book manually</summary>
-      <form id="addForm">
-        <input name="title_en" placeholder="Title (English)" />
-        <input name="title_bn" placeholder="Title (বাংলা)" />
-        <input name="author_en" placeholder="Author (English)" />
-        <input name="author_bn" placeholder="Author (বাংলা)" />
-        <select name="read_status">
+    <!-- Manual Add -->
+    <button id="manualToggle" class="manual-toggle">+ Add book manually</button>
+    <form id="manualForm" class="manual-form">
+      <div class="manual-grid">
+        <input class="manual-input" name="title_en" placeholder="Title (English)" />
+        <input class="manual-input" name="title_bn" placeholder="Title (বাংলা)" />
+        <input class="manual-input" name="author_en" placeholder="Author (English)" />
+        <input class="manual-input" name="author_bn" placeholder="Author (বাংলা)" />
+        <select class="manual-select" name="read_status">
           <option value="unread">Unread</option>
           <option value="reading">Reading</option>
           <option value="read">Read</option>
         </select>
-        <label class="owned"><input type="checkbox" name="owned" checked /> Owned</label>
-        <button class="btn" type="submit">Add book</button>
-      </form>
-    </details>
-
-    <section>
-      <div class="shelf-head">
-        <h2>Your shelf</h2>
-        <div class="filters" id="filters">
-          <button data-f="all" class="active">All</button>
-          <button data-f="reading">Reading</button>
-          <button data-f="unread">Unread</button>
-          <button data-f="read">Read</button>
-          <button data-f="owned">Owned</button>
+        <div class="manual-actions">
+          <button class="manual-submit" type="submit">Add Book</button>
+          <label class="manual-checkbox"><input type="checkbox" name="owned" checked /> Owned</label>
         </div>
       </div>
+    </form>
 
-      <div id="shelfArea"></div>
-    </section>
+    <!-- Shelf -->
+    <div class="shelf-header">
+      <h2 class="shelf-title">Your Shelf <span id="shelfCount" class="shelf-count"></span></h2>
+      <div class="filters" id="filters">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="reading">Reading</button>
+        <button class="filter-btn" data-filter="unread">Unread</button>
+        <button class="filter-btn" data-filter="read">Read</button>
+        <button class="filter-btn" data-filter="owned">Owned</button>
+      </div>
+    </div>
 
-    <footer>Book data from Google Books, Open Library &amp; Internet Archive.</footer>
+    <div id="shelfList" class="shelf-list"></div>
+
+    <footer>Search powered by Google Books, Open Library & Internet Archive</footer>
   </div>
 
   <script>
-    const shelfArea = document.getElementById("shelfArea");
-    const resultsEl = document.getElementById("results");
-    const searchNote = document.getElementById("searchNote");
-    const searchEl = document.getElementById("search");
-    let allBooks = [];
-    let filter = "all";
+    const searchEl = document.getElementById('search');
+    const searchResultsEl = document.getElementById('searchResults');
+    const manualToggle = document.getElementById('manualToggle');
+    const manualForm = document.getElementById('manualForm');
+    const shelfListEl = document.getElementById('shelfList');
+    const shelfCountEl = document.getElementById('shelfCount');
+    const filtersEl = document.getElementById('filters');
+    
+    let books = [];
+    let currentFilter = 'all';
     let debounceTimer = null;
 
-    const esc = (s = "") => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    // Escape HTML
+    const esc = s => String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-    const langName = (code) => {
-      code = (code || "").toLowerCase();
-      if (["bn","ben"].includes(code)) return "বাংলা";
-      if (["en","eng"].includes(code)) return "EN";
-      if (!code) return "EN";
-      return code.toUpperCase();
+    // Detect Bengali script
+    const isBn = (code, title, author) => {
+      if (['bn','ben'].includes((code || '').toLowerCase())) return true;
+      if (title && /[\u0980-\u09FF]/.test(title)) return true;
+      if (author && /[\u0980-\u09FF]/.test(author)) return true;
+      return false;
     };
-    const hasBn = (s) => /[\u0980-\u09FF]/.test(s || "");
-    const isBn = (code, title, author) =>
-      ["bn","ben"].includes((code || "").toLowerCase()) || hasBn(title) || hasBn(author);
 
-    /* ---------- Search & Add ---------- */
-    async function searchBooks(q) {
+    // Add book from search result
+    async function addBook(result) {
+      const payload = { read_status: 'unread', owned: true };
+      if (isBn(result.lang, result.title, result.author)) {
+        payload.title_bn = result.title;
+        payload.author_bn = result.author;
+      } else {
+        payload.title_en = result.title;
+        payload.author_en = result.author;
+      }
+      
+      const res = await fetch('/api/books', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      
+      if (res.ok) {
+        loadBooks();
+        return true;
+      }
+      return false;
+    }
+
+    // Search external sources
+    async function searchBooks(query) {
+      // Try Google Books
       try {
-        const gbUrl = `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(q)}&maxResults=8`;
+        const gbUrl = `https://www.googleapis.com/books/v1/volumes?q=${encodeURIComponent(query)}&maxResults=8`;
         const gbRes = await fetch(gbUrl);
         const gb = await gbRes.json();
-        const items = (gb.items || []).map(it => {
-          const v = it.volumeInfo || {};
+        if (gb.items) {
           return {
-            title: v.title || "",
-            author: (v.authors || []).join(", "),
-            lang: v.language || "",
-            source: "google"
+            results: gb.items.map(item => ({
+              title: item.volumeInfo.title,
+              author: (item.volumeInfo.authors || []).join(', '),
+              lang: item.volumeInfo.language,
+              source: 'google'
+            })).filter(r => r.title),
+            source: 'Google Books'
           };
-        }).filter(r => r.title);
-        if (items.length) return { results: items, source: "Google Books" };
+        }
       } catch (e) {}
 
+      // Try Open Library
       try {
-        const olUrl = `https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&limit=8`;
+        const olUrl = `https://openlibrary.org/search.json?q=${encodeURIComponent(query)}&limit=8`;
         const olRes = await fetch(olUrl);
         const ol = await olRes.json();
-        const docs = (ol.docs || []).map(d => ({
-          title: d.title || "",
-          author: (d.author_name || []).join(", "),
-          lang: (d.language && d.language[0]) || "",
-          source: "openlibrary"
-        })).filter(r => r.title);
-        if (docs.length) return { results: docs, source: "Open Library" };
+        if (ol.docs) {
+          return {
+            results: ol.docs.map(d => ({
+              title: d.title,
+              author: (d.author_name || []).join(', '),
+              lang: d.language && d.language[0],
+              source: 'openlibrary'
+            })).filter(r => r.title),
+            source: 'Open Library'
+          };
+        }
       } catch (e) {}
 
+      // Try Internet Archive
       try {
-        const iaUrl = `https://archive.org/advancedsearch.php?q=${encodeURIComponent(q)}&fl%5B%5D=title&fl%5B%5D=creator&fl%5B%5D=language&rows=8&output=json`;
+        const iaUrl = `https://archive.org/advancedsearch.php?q=${encodeURIComponent(query)}&fl%5B%5D=title&fl%5B%5D=creator&fl%5B%5D=language&rows=8&output=json`;
         const iaRes = await fetch(iaUrl);
         const ia = await iaRes.json();
-        const docs = ((ia.response && ia.response.docs) || []).map(d => ({
-          title: d.title || "",
-          author: (d.creator || []).join(", "),
-          lang: Array.isArray(d.language) ? d.language[0] : String(d.language || ""),
-          source: "internetarchive"
-        })).filter(r => r.title);
-        if (docs.length) return { results: docs, source: "Internet Archive" };
+        const docs = ia.response && ia.response.docs || [];
+        if (docs.length > 0) {
+          return {
+            results: docs.map(d => ({
+              title: d.title,
+              author: d.creator || '',
+              lang: Array.isArray(d.language) ? d.language[0] : d.language,
+              source: 'internetarchive'
+            })).filter(r => r.title),
+            source: 'Internet Archive'
+          };
+        }
       } catch (e) {}
 
       return { results: [], source: null };
     }
 
-    function payloadFromResult(r) {
-      const p = { read_status: "unread", owned: true };
-      if (isBn(r.lang, r.title, r.author)) { p.title_bn = r.title; p.author_bn = r.author; }
-      else { p.title_en = r.title; p.author_en = r.author; }
-      return p;
-    }
-
-    async function addFromResult(r, btn) {
-      if (btn.classList.contains("added")) return;
-      const res = await fetch("/api/books", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payloadFromResult(r))
-      });
-      if (res.ok) {
-        btn.classList.add("added");
-        btn.textContent = "Added";
-        load();
-      } else {
-        btn.textContent = "Failed — try again";
+    // Show search results
+    function renderSearchResults(results, source) {
+      if (!results.length) {
+        searchResultsEl.innerHTML = '<div class="search-msg">No books found. Try a different search or add manually.</div>';
+        searchResultsEl.classList.add('active');
+        return;
       }
-    }
 
-    function renderResults(list) {
-      resultsEl.innerHTML = "";
-      list.forEach(r => {
-        const div = document.createElement("div");
-        div.className = "result";
-        const bn = isBn(r.lang, r.title, r.author);
-        div.innerHTML = `
-          <div class="r-main">
-            <div class="r-title">${bn ? `<span class="bn">${esc(r.title)}</span>` : esc(r.title)}</div>
-            ${r.author ? `<div class="r-author">${esc(r.author)}</div>` : ""}
+      searchResultsEl.innerHTML = results.map((r, i) => `
+        <div class="search-item" data-index="${i}">
+          <div class="search-info">
+            <div class="search-title">${esc(r.title)}</div>
+            ${r.author ? `<div class="search-author">${esc(r.author)}</div>` : ''}
           </div>
-          <span class="r-lang ${bn ? "bn" : ""}">${esc(langName(r.lang))}</span>
-          <button class="r-add" type="button">Add</button>
-        `;
-        div.querySelector(".r-add").addEventListener("click", (e) => addFromResult(r, e.target));
-        resultsEl.appendChild(div);
+          <span class="search-lang ${isBn(r.lang, r.title, r.author) ? 'bn' : ''}">${r.source === 'google' ? 'GB' : r.source === 'openlibrary' ? 'OL' : 'IA'}</span>
+          <button class="btn-add" data-index="${i}">Add</button>
+        </div>
+      `).join('');
+
+      searchResultsEl.classList.add('active');
+
+      // Add click handlers
+      searchResultsEl.querySelectorAll('.btn-add').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+          const idx = parseInt(e.target.dataset.index);
+          const result = results[idx];
+          const added = await addBook(result);
+          if (added) {
+            e.target.textContent = 'Added';
+            e.target.classList.add('added');
+            e.target.disabled = true;
+          } else {
+            e.target.textContent = 'Failed';
+            e.target.style.background = '#c44';
+          }
+        });
       });
     }
 
-    searchEl.addEventListener("input", () => {
+    // Handle search input
+    searchEl.addEventListener('input', async (e) => {
       clearTimeout(debounceTimer);
-      const q = searchEl.value.trim();
-      if (!q) { resultsEl.innerHTML = ""; searchNote.hidden = true; return; }
+      const query = e.target.value.trim();
+      
+      if (!query) {
+        searchResultsEl.innerHTML = '';
+        searchResultsEl.classList.remove('active');
+        return;
+      }
+
       debounceTimer = setTimeout(async () => {
-        searchNote.hidden = false;
-        searchNote.textContent = "Searching…";
-        resultsEl.innerHTML = "";
-        try {
-          const { results, source } = await searchBooks(q);
-          if (results.length) {
-            renderResults(results);
-            searchNote.hidden = true;
-          } else {
-            searchNote.textContent = "No matches found. Try another spelling, or add it manually below.";
-          }
-        } catch (err) {
-          searchNote.textContent = "Search is unavailable right now. You can still add books manually below.";
-        }
-      }, 450);
+        const { results, source } = await searchBooks(query);
+        renderSearchResults(results, source);
+      }, 350);
     });
 
-    /* ---------- Manual add ---------- */
-    document.getElementById("addForm").addEventListener("submit", async (e) => {
+    // Close search results on click outside
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.search-wrap')) {
+        searchResultsEl.classList.remove('active');
+      }
+    });
+
+    // Manual form toggle
+    manualToggle.addEventListener('click', () => {
+      const isActive = manualForm.classList.toggle('active');
+      manualToggle.textContent = isActive ? '- Hide manual form' : '+ Add book manually';
+    });
+
+    // Manual form submit
+    manualForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const fd = new FormData(e.target);
+      const fd = new FormData(manualForm);
       const payload = Object.fromEntries(fd.entries());
-      payload.owned = fd.has("owned");
-      const res = await fetch("/api/books", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+      payload.owned = fd.has('owned');
+      
+      const res = await fetch('/api/books', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
-      if (res.ok) { e.target.reset(); load(); }
+      
+      if (res.ok) {
+        manualForm.reset();
+        loadBooks();
+      }
     });
 
-    /* ---------- Shelf ---------- */
-    async function load() {
-      const res = await fetch("/api/books");
-      allBooks = await res.json();
-      render();
+    // Load books from API
+    async function loadBooks() {
+      const res = await fetch('/api/books');
+      books = await res.json();
+      renderBooks();
     }
 
+    // Filter books
     function matchesFilter(b) {
-      if (filter === "reading") return b.read_status === "reading";
-      if (filter === "unread") return b.read_status === "unread";
-      if (filter === "read") return b.read_status === "read";
-      if (filter === "owned") return !!b.owned;
+      if (currentFilter === 'reading') return b.read_status === 'reading';
+      if (currentFilter === 'unread') return b.read_status === 'unread';
+      if (currentFilter === 'read') return b.read_status === 'read';
+      if (currentFilter === 'owned') return !!b.owned;
       return true;
     }
 
-    function bookLangBadge(b) {
-      if (b.title_bn || b.author_bn) {
-        return (b.title_en || b.author_en) ? "both" : "bn";
-      }
-      return "en";
-    }
+    // Render book cards
+    function renderBooks() {
+      const filtered = books.filter(matchesFilter);
+      shelfCountEl.textContent = `(${filtered.length})`;
 
-    function render() {
-      const list = allBooks.filter(matchesFilter);
-      if (!list.length) {
-        shelfArea.innerHTML = `<div class="empty">${allBooks.length ? "Nothing here matches that filter." : "Your shelf is empty — search above to add your first book."}</div>`;
+      if (!filtered.length) {
+        shelfListEl.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">${books.length ? '📚' : '📖'}</div>
+            <p class="empty-state-text">${books.length ? 'No books match this filter.' : 'Your shelf is empty — search above to add your first book.'}</p>
+          </div>
+        `;
         return;
       }
-      const rows = list.map(b => {
-        const lb = bookLangBadge(b);
-        const langLabel = lb === "bn" ? "বাংলা" : lb === "both" ? "EN / বাংলা" : "EN";
-        return `
-          <tr data-id="${b.id}">
-            <td class="c-book">
-              <div class="title">
-                ${b.title_en ? esc(b.title_en) : ""}${b.title_bn ? ` <span class="bn">${esc(b.title_bn)}</span>` : ""}
-              </div>
-              <div class="author">
-                ${b.author_en ? esc(b.author_en) : ""}${b.author_bn ? ` <span class="bn">${esc(b.author_bn)}</span>` : ""}
-              </div>
-            </td>
-            <td><span class="lang ${lb}">${langLabel}</span></td>
-            <td class="c-owned"><input type="checkbox" ${b.owned ? "checked" : ""} onchange="patchBook(${b.id}, {owned: this.checked})" title="Owned" /></td>
-            <td>
-              <select class="status" onchange="patchBook(${b.id}, {read_status: this.value})">
-                ${["unread","reading","read"].map(s => `<option value="${s}" ${b.read_status===s?"selected":""}>${s}</option>`).join("")}
-              </select>
-            </td>
-            <td class="c-actions">
-              <button class="mini" onclick="editRow(${b.id})">Edit</button>
-              <button class="mini del" onclick="delBook(${b.id})">Delete</button>
-            </td>
-          </tr>
-        `;
-      }).join("");
-      shelfArea.innerHTML = `
-        <div class="tbl-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Book</th>
-                <th>Language</th>
-                <th class="c-owned">Have</th>
-                <th>Status</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>${rows}</tbody>
-          </table>
-        </div>
-      `;
-    }
 
-    function editRow(id) {
-      const tr = document.querySelector(`tr[data-id="${id}"]`);
-      const b = allBooks.find(x => x.id === id);
-      if (!tr || !b) return;
-      const cell = tr.querySelector(".c-book");
-      const existing = cell.querySelector(".edit-grid");
-      if (existing) { existing.remove(); return; }
-      const g = document.createElement("div");
-      g.className = "edit-grid";
-      g.innerHTML = `
-        <input data-k="title_en" value="${esc(b.title_en)}" placeholder="Title (English)" />
-        <input data-k="title_bn" value="${esc(b.title_bn)}" placeholder="Title (বাংলা)" />
-        <input data-k="author_en" value="${esc(b.author_en)}" placeholder="Author (English)" />
-        <input data-k="author_bn" value="${esc(b.author_bn)}" placeholder="Author (বাংলা)" />
-        <div class="edit-actions">
-          <button class="mini save" type="button">Save</button>
-          <button class="mini" type="button">Cancel</button>
+      shelfListEl.innerHTML = filtered.map(b => `
+        <div class="book-card" data-id="${b.id}">
+          <div class="card-main">
+            <h3 class="card-title">
+              ${esc(b.title_en)}${b.title_bn ? ` <span class="bn"> · ${esc(b.title_bn)}</span>` : ''}
+            </h3>
+            <p class="card-author">
+              ${esc(b.author_en)}${b.author_bn ? ` <span class="bn"> · ${esc(b.author_bn)}</span>` : ''}
+            </p>
+            <select class="card-status status-${b.read_status}" data-status="${b.id}">
+              <option value="unread" ${b.read_status === 'unread' ? 'selected' : ''}>Unread</option>
+              <option value="reading" ${b.read_status === 'reading' ? 'selected' : ''}>Reading</option>
+              <option value="read" ${b.read_status === 'read' ? 'selected' : ''}>Read</option>
+            </select>
+          </div>
+          <div class="card-actions">
+            <input type="checkbox" class="card-owned" ${b.owned ? 'checked' : ''} data-owned="${b.id}" title="Owned" />
+            <button class="card-btn" onclick="toggleEdit(${b.id})">Edit</button>
+            <button class="card-btn delete" onclick="deleteBook(${b.id})">Delete</button>
+          </div>
+          <div id="edit-${b.id}" class="card-edit" style="display:none;">
+            <div class="edit-inputs">
+              <input class="edit-input" data-key="title_en" value="${esc(b.title_en)}" placeholder="Title (EN)" />
+              <input class="edit-input" data-key="title_bn" value="${esc(b.title_bn)}" placeholder="Title (BN)" />
+              <input class="edit-input" data-key="author_en" value="${esc(b.author_en)}" placeholder="Author (EN)" />
+              <input class="edit-input" data-key="author_bn" value="${esc(b.author_bn)}" placeholder="Author (BN)" />
+            </div>
+            <div class="edit-actions">
+              <button class="card-btn" onclick="cancelEdit(${b.id})">Cancel</button>
+              <button class="card-btn" style="background:var(--accent);color:#fff;border-color:var(--accent);" onclick="saveEdit(${b.id})">Save</button>
+            </div>
+          </div>
         </div>
-      `;
-      g.querySelector(".mini.save").addEventListener("click", async () => {
-        const data = {};
-        g.querySelectorAll("input[data-k]").forEach(inp => { data[inp.dataset.k] = inp.value.trim(); });
-        const res = await fetch(`/api/books/${id}`, {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(data)
+      `).join('');
+
+      // Add event listeners for status change and owned checkbox
+      shelfListEl.querySelectorAll('[data-status]').forEach(select => {
+        select.addEventListener('change', (e) => {
+          const id = parseInt(e.target.dataset.status);
+          const status = e.target.value;
+          const card = e.target.closest('.book-card');
+          // Update the status badge styling
+          card.querySelector('.card-status').className = `card-status status-${status}`;
+          // Update options
+          Array.from(card.querySelectorAll('.card-status option')).forEach(opt => {
+            opt.selected = opt.value === status;
+          });
+          patchBook(id, { read_status: status });
         });
-        if (res.ok) load();
       });
-      g.querySelector(".mini:last-child").addEventListener("click", () => g.remove());
-      cell.appendChild(g);
+
+      shelfListEl.querySelectorAll('[data-owned]').forEach(cb => {
+        cb.addEventListener('change', (e) => {
+          const id = parseInt(e.target.dataset.owned);
+          patchBook(id, { owned: e.target.checked });
+        });
+      });
     }
 
+    // API helpers
     async function patchBook(id, data) {
       await fetch(`/api/books/${id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data)
       });
+      loadBooks();
     }
 
-    async function delBook(id) {
-      if (!confirm("Delete this entry?")) return;
-      await fetch(`/api/books/${id}`, { method: "DELETE" });
-      load();
+    async function deleteBook(id) {
+      if (confirm('Delete this book?')) {
+        await fetch(`/api/books/${id}`, { method: 'DELETE' });
+        loadBooks();
+      }
     }
 
-    document.getElementById("filters").addEventListener("click", (e) => {
-      const btn = e.target.closest("button");
-      if (!btn) return;
-      filter = btn.dataset.f;
-      document.querySelectorAll("#filters button").forEach(b => b.classList.toggle("active", b === btn));
-      render();
+    // Edit functionality
+    function toggleEdit(id) {
+      const editDiv = document.getElementById(`edit-${id}`);
+      if (editDiv.style.display === 'none') {
+        editDiv.style.display = 'block';
+      } else {
+        editDiv.style.display = 'none';
+      }
+    }
+
+    function cancelEdit(id) {
+      document.getElementById(`edit-${id}`).style.display = 'none';
+    }
+
+    async function saveEdit(id) {
+      const editDiv = document.getElementById(`edit-${id}`);
+      const data = {};
+      editDiv.querySelectorAll('.edit-input').forEach(inp => {
+        const key = inp.dataset.key;
+        const val = inp.value.trim();
+        if (val) data[key] = val;
+      });
+      
+      if (!Object.keys(data).length) {
+        alert('Please fill in at least one field.');
+        return;
+      }
+
+      await fetch(`/api/books/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      
+      loadBooks();
+    }
+
+    // Filters
+    filtersEl.addEventListener('click', (e) => {
+      if (!e.target.classList.contains('filter-btn')) return;
+      currentFilter = e.target.dataset.filter;
+      filtersEl.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+      e.target.classList.add('active');
+      renderBooks();
     });
 
-    load();
+    // Initial load
+    loadBooks();
   </script>
 </body>
 </html>
